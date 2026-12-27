@@ -13,7 +13,7 @@ class Post(Base):
     tag_line = Column(String(255), nullable=False)
     description = Column(String(500), nullable=False, default="Tan's Stash")
     date = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
-    last_modified = Column(DateTime(timezone=True), nullable=True)
+    last_modified = Column(DateTime(timezone=True), default=None, onupdate=lambda: datetime.now(timezone.utc), nullable=True)
     img_file = Column(String(120), nullable=True)
 
     def __repr__(self):

@@ -59,7 +59,7 @@ app.add_middleware(APIGatewayMiddleware)
 # Read allowed origins from env, fallback to common dev hosts
 allowed_origins = os.getenv(
     "CORS_ORIGINS",
-    "http://localhost:5173,http://127.0.0.1:5173"
+    "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000",
 ).split(",")
 
 app.add_middleware(
