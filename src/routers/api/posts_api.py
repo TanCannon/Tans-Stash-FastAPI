@@ -13,6 +13,7 @@ import os
 import logging
 from werkzeug.utils import secure_filename  # I can keep using this
 from src.services.optimise_images_service import save_responsive_images
+from src.services.table_of_content import generate_toc_and_clean_html
 
 from src.core.settings import settings
 
@@ -67,6 +68,44 @@ async def read_a_post( blog_sno: int = Path(gt=0), db: db_dependency = None):
         raise HTTPException(status_code=404, detail="Blog not found")
 
     return post
+
+#GET POST BY SLUG
+@router.get(
+    "/blogs/{blog_slug}",
+    response_model=post_schemas.PostResponse,
+    status_code=status.HTTP_200_OK
+)
+async def read_post_by_slug(blog_slug: str, db: db_dependency):
+
+    post = db.query(Post).filter(Post.slug == blog_slug).first()
+
+    if not post:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Post not found"
+        )
+
+    clean_html, toc = generate_toc_and_clean_html(post.content)
+
+    # interpret naive timestamps as UTC:
+    post_date = post.date
+    post_last_modified = post.last_modified
+
+    if post_date.tzinfo is None:
+        post_date = post.date.replace(tzinfo=timezone.utc)
+
+    if post_date.tzinfo is None:
+        post_last_modified = post.last_modified.replace(tzinfo=timezone.utc)
+
+    return post_schemas.PostResponse(
+        **{
+            **post.__dict__,
+            "content": clean_html,
+            "date": post_date,
+            "last_modified": post_last_modified,
+            "toc": toc
+        }
+    )
 
 #create a post
 @router.put("/create-blog", response_model=post_schemas.PostResponse, status_code=status.HTTP_201_CREATED)
