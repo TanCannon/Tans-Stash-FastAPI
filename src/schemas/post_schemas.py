@@ -29,6 +29,7 @@ class PostResponse(PostBase):
     sno: int
     date: datetime
     last_modified: Optional[datetime] = None
+    toc: Optional[list] = None
 
     model_config = ConfigDict(from_attributes=True)
 
